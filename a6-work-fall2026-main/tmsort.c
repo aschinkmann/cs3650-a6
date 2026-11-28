@@ -23,13 +23,15 @@
 #define log(...)
 #endif
 
-// Just adding because my helper functions are going at the top
+// Adding where needed when usage is before declaration
 void merge_sort_aux(long nums[], int from, int to, long target[]);
+void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int num_threads);
+void merge(long nums[], int from, int mid, int to, long target[]);
 
 /** The number of threads to be used for sorting. Default: 1 */
 int thread_count = 1;
 
-/** Threads need this global variable info since this is where it can access for merge helper.
+/** Threads need this struct's info since this is where it can access for merge helper.
     Each variable is the same as what merge_sort_aux takes */
 typedef struct {
   long *nums; 
@@ -40,8 +42,8 @@ typedef struct {
 } thread_struct_t;
 
 /** Helper function for a new thread to begin sorting.
-Args: void pointer, necessary syntax for pthread_create 
-Returns: void */
+Args: void pointer, necessary syntax for pthread_create, really it is struct containing the info for the thread to sort
+Returns: NULL */
 void *thread_sorting_helper(void *ptr) {
   thread_struct_t *ptr_typed = ptr;
   multi_thread_ms(ptr_typed->nums, ptr_typed->start_idx, ptr_typed->end_idx, ptr_typed->target, ptr_typed->num_threads);
@@ -51,12 +53,12 @@ void *thread_sorting_helper(void *ptr) {
 
 /** Sort nums given >= 1 thread to use 
 Args: 
-  - nums: w
+  - nums: array to sort/read from
   - start_idx: of portion to sort 
   - end_idx: of portion to sort 
-  - target: 
-  -num_threads: the number of threads still available
-Returns: */
+  - target: array to write to 
+  - num_threads: the number of threads still available
+Returns: void */
 void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int num_threads) {
 
   // base case: 0 or 1 elements
@@ -64,8 +66,8 @@ void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int
     return;
   }
 
-  // not using any extra threads, just main
-  if (num_threads == 1) {
+  // not using any extra threads (assuming it doesn't ever get run with less than 1 thread)
+  if (num_threads == 1) { 
     merge_sort_aux(nums, start_idx, end_idx, target);
     return;
   }
@@ -84,16 +86,17 @@ void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int
 
   // create new thread:
   pthread_t left_thread;
-  pthread_create(&left_thread, NULL, thread_sorting_helper, &left_side);
+  int pthread_create_result = pthread_create(&left_thread, NULL, thread_sorting_helper, &left_side);
+  assert(pthread_create_result == 0);
 
-  // recursive call for right side: 
-  multi_thread_ms(nums, midpoint, end_idx, target, right_num_threads); // if enough threads left, this could split its left side too
+  // recursive call for right side (importantly need to swap target and nums or else bug!): 
+  multi_thread_ms(target, midpoint, end_idx, nums, right_num_threads); // if enough threads left, this could split its left side too
 
-  pthread_join(left_thread, NULL);
+  int pthread_join_result = pthread_join(left_thread, NULL);
+  assert(pthread_join_result == 0);
 
   // now merge 
   merge(nums, start_idx, midpoint, end_idx, target);
-
 }
 
 /**
@@ -129,7 +132,6 @@ void merge(long nums[], int from, int mid, int to, long target[]) {
   else if (right < to) {
     memmove(&target[i], &nums[right], (to - right) * sizeof(long));
   }
-
 }
 
 
