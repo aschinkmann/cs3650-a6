@@ -1,6 +1,4 @@
-(This is a template. Delete this line and fill in the sections below)
 # Threaded Merge Sort Experiments
-
 
 ## Host 1: [Khoury Login]
 
@@ -13,8 +11,8 @@
 
 ### Input data
 
-*Briefly describe how large your data set is and how you created it. Also include how long `msort` took to sort it.*
-I decided to use the same one hundred million as in the instructions, since it was created in roughly 10 seconds. 
+*Briefly describe how large your data set is and how you created it. Also include how long* `msort` *took to sort it.*
+I decided to use the same one hundred million as in the instructions, since it was sorted in roughly 10 seconds. 
 Created via: ./numbers 1 100000000 > /tmp/onehundred_mil.txt
 
 ps aux | wc -l returns 1047
@@ -116,7 +114,6 @@ Sorting portion timings:
 
 ---
 
-
 ## Host 2: [My Macbook]
 
 - CPU: Apple M4 Pro
@@ -128,8 +125,8 @@ Sorting portion timings:
 
 ### Input data
 
-*Briefly describe how large your data set is and how you created it. Also include how long `msort` took to sort it.*
-I decided to use the same one hundred million as in the instructions, since it was created in roughly 10 seconds. 
+*Briefly describe how large your data set is and how you created it. Also include how long* `msort` *took to sort it.*
+I decided to use the same one hundred million as in the instructions, since it was sorted in roughly 10 seconds. 
 Created via: ./numbers 1 100000000 > /tmp/onehundred_mil.txt
 
 ps aux | wc -l returns 649
@@ -143,7 +140,7 @@ Result: Sorting completed in 14.924024 seconds.
 
 #### 1 Threads
 
-Command used to run experiment: 
+Command used to run experiment: MSORT_THREADS=1 ./tmsort /tmp/onehundred_mil.txt > /dev/null;
 
 Sorting portion timings:
 
@@ -236,6 +233,6 @@ Still at ~4 seconds, just like 8-48 threads.
 
 *Reflect on the experiment results and the optimal number of threads for your concurrent merge sort implementation on different hosts or platforms. Try to explain why the performance stops improving or even starts deteriorating at certain thread counts.*
 
-The best results from the Khoury server came from 48 threads (double the core count), really comparable to 16 or 24 threads. For my Macbook results, best looks like it came from 24 threads (double the core count). Any more did not lead to any significant performance increase, just like what I observed on the Khoury server. I think the 3.8-4.1 second spread is the best we could get for sorting one hundred million random numbers, since the extra test I tried with 200 threads also resulted in 3.9 seconds sorting time. I think the reason is that when I use gradually more threads until around the count the number of cores, I would see improvement, since that is genuine concurrency. However, if I start going higher than the number of cores, the work is again being done in many turns with lots of waiting, which makes sense why we wouldn't see exponential improvement (and in fact we see slightly worse performance, for ex at 48 threads on my Mac) as we just increase the thread count. Also, in terms of the logic of merge sort, the final merge when all subslices were sorted is done by the first thread, so there's no room for optimizing that, which is probably abt a couple seconds.
+The best results from the Khoury server came from 24 & 48 threads (core count and double the core count), comparable to 16 threads. For my Macbook results (started faster off the bat), best looks like it came from 24 threads (double the core count). Any more did not lead to any significant performance increase, just like what I observed on the Khoury server. I think the 3.8-4.1 second spread is the best we could get for sorting one hundred million random numbers, since the extra test I tried with 200 threads also resulted in 3.9 seconds sorting time. I think the reason is that when I use gradually more threads until around the count the number of cores, I would see improvement, since that is genuine concurrency. However, if I start going much higher than the number of cores, the work is again being done in many turns with lots of waiting, which makes sense why we wouldn't see exponential improvement (and in fact we see slightly worse performance, for ex at 48 threads on my Mac) as we just increase the thread count. Also, in terms of the logic of merge sort, the final merge when all subslices were sorted is done by the first thread, so there's no room for optimizing that, which is probably abt a couple seconds. Lastly, surely the hardware matters too. Better CPU and memory contributes to faster completion times. 
 
 
