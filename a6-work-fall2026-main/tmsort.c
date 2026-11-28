@@ -23,6 +23,9 @@
 #define log(...)
 #endif
 
+// Just adding because my helper functions are going at the top
+void merge_sort_aux(long nums[], int from, int to, long target[]);
+
 /** The number of threads to be used for sorting. Default: 1 */
 int thread_count = 1;
 
@@ -31,15 +34,32 @@ int thread_count = 1;
 typedef struct {
   long * nums; 
   int start_idx; 
-  int end_idex; 
+  int end_idx; 
   long * target; 
-  // anything else idk yet
+  int num_threads;
 } thread_struct_t;
 
 /** Helper function for a new thread to begin sorting.  */
 void *thread_sorting_helper(void *ptr) {
   /** Something here to begin merge_sort_aux */
   return NULL;
+}
+
+/** Sort nums given >= 1 thread to use  */
+void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int num_threads) {
+
+  // base case: 0 or 1 elements
+  if (end_idx - start_idx <= 1) {
+    return;
+  }
+
+  // not using any extra threads, just main
+  if (num_threads == 1) {
+    merge_sort_aux(nums, start_idx, end_idx, target);
+    return;
+  }
+
+  // work for if we do have spare threads...
 }
 
 /**
@@ -91,14 +111,7 @@ void merge_sort_aux(long nums[], int from, int to, long target[]) {
 
   int mid = (from + to) / 2;
 
-  // Set up teh thread sort of left half 
-
-
-  // Don't want this here, probably will go into helper.
-  // merge_sort_aux(target, from, mid, nums);
-
-
-
+  merge_sort_aux(target, from, mid, nums);
   merge_sort_aux(target, mid, to, nums);
   merge(nums, from, mid, to, target);
 }
@@ -117,7 +130,8 @@ long *merge_sort(long nums[], int count) {
 
   memmove(result, nums, count * sizeof(long));
 
-  merge_sort_aux(nums, 0, count, result);
+  // use new helper instead
+  multi_thread_ms(nums, 0, count, result, thread_count);
 
   return result;
 }
