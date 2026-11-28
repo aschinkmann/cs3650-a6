@@ -13,6 +13,8 @@
 
 #include "timing.h"
 
+# include <pthread.h>
+
 #define tty_printf(...) (isatty(1) && isatty(0) ? printf(__VA_ARGS__) : 0)
 
 #ifndef SHUSH
@@ -23,6 +25,22 @@
 
 /** The number of threads to be used for sorting. Default: 1 */
 int thread_count = 1;
+
+/** Threads need this global variable info since this is where it can access for merge helper.
+    Each variable is the same as what merge_sort_aux takes */
+typedef struct {
+  long * nums; 
+  int start_idx; 
+  int end_idex; 
+  long * target; 
+  // anything else idk yet
+} thread_struct_t;
+
+/** Helper function for a new thread to begin sorting.  */
+void *thread_sorting_helper(void *ptr) {
+  /** Something here to begin merge_sort_aux */
+  return NULL;
+}
 
 /**
  * Print the given array of longs, an element per line.
@@ -72,7 +90,15 @@ void merge_sort_aux(long nums[], int from, int to, long target[]) {
   }
 
   int mid = (from + to) / 2;
-  merge_sort_aux(target, from, mid, nums);
+
+  // Set up teh thread sort of left half 
+
+
+  // Don't want this here, probably will go into helper.
+  // merge_sort_aux(target, from, mid, nums);
+
+
+
   merge_sort_aux(target, mid, to, nums);
   merge(nums, from, mid, to, target);
 }
