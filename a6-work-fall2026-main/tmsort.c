@@ -39,7 +39,9 @@ typedef struct {
   int num_threads;
 } thread_struct_t;
 
-/** Helper function for a new thread to begin sorting.  */
+/** Helper function for a new thread to begin sorting.
+Args: void pointer, necessary syntax for pthread_create 
+Returns: void */
 void *thread_sorting_helper(void *ptr) {
   thread_struct_t *ptr_typed = ptr;
   multi_thread_ms(ptr_typed->nums, ptr_typed->start_idx, ptr_typed->end_idx, ptr_typed->target, ptr_typed->num_threads);
@@ -47,7 +49,14 @@ void *thread_sorting_helper(void *ptr) {
   return NULL;
 }
 
-/** Sort nums given >= 1 thread to use  */
+/** Sort nums given >= 1 thread to use 
+Args: 
+  - nums: w
+  - start_idx: of portion to sort 
+  - end_idx: of portion to sort 
+  - target: 
+  -num_threads: the number of threads still available
+Returns: */
 void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int num_threads) {
 
   // base case: 0 or 1 elements
@@ -77,8 +86,13 @@ void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int
   pthread_t left_thread;
   pthread_create(&left_thread, NULL, thread_sorting_helper, &left_side);
 
-  // what to do abt right side here:
+  // recursive call for right side: 
+  multi_thread_ms(nums, midpoint, end_idx, target, right_num_threads); // if enough threads left, this could split its left side too
 
+  pthread_join(left_thread, NULL);
+
+  // now merge 
+  merge(nums, start_idx, midpoint, end_idx, target);
 
 }
 
