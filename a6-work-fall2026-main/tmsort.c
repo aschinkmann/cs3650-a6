@@ -43,7 +43,7 @@ typedef struct {
 void *thread_sorting_helper(void *ptr) {
   thread_struct_t *ptr_typed = ptr;
   multi_thread_ms(ptr_typed->nums, ptr_typed->start_idx, ptr_typed->end_idx, ptr_typed->target, ptr_typed->num_threads);
-  
+
   return NULL;
 }
 
@@ -61,7 +61,23 @@ void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int
     return;
   }
 
-  // work for if we do have spare threads...
+  // set up split, running new thread on left half again, recursive call for right half 
+  thread_struct_t left_side;
+  int midpoint = (start_idx + end_idx) / 2;
+  int left_num_threads = num_threads / 2;
+  int right_num_threads = num_threads - left_num_threads;
+
+  left_side.nums = target;
+  left_side.start_idx = start_idx; 
+  left_side.end_idx = midpoint;
+  left_side.target = nums;
+  left_side.num_threads = left_num_threads;
+
+  // create new thread:
+  pthread_t left_thread;
+  pthread_create(&left_thread, NULL, thread_sorting_helper, &left_side);
+
+  // what to do abt right side here:
 
 
 }
