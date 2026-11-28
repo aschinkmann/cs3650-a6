@@ -32,16 +32,18 @@ int thread_count = 1;
 /** Threads need this global variable info since this is where it can access for merge helper.
     Each variable is the same as what merge_sort_aux takes */
 typedef struct {
-  long * nums; 
+  long *nums; 
   int start_idx; 
   int end_idx; 
-  long * target; 
+  long *target; 
   int num_threads;
 } thread_struct_t;
 
 /** Helper function for a new thread to begin sorting.  */
 void *thread_sorting_helper(void *ptr) {
-  /** Something here to begin merge_sort_aux */
+  thread_struct_t *ptr_typed = ptr;
+  multi_thread_ms(ptr_typed->nums, ptr_typed->start_idx, ptr_typed->end_idx, ptr_typed->target, ptr_typed->num_threads);
+  
   return NULL;
 }
 
@@ -60,6 +62,8 @@ void multi_thread_ms(long nums[], int start_idx, int end_idx, long target[], int
   }
 
   // work for if we do have spare threads...
+
+
 }
 
 /**
