@@ -19,6 +19,9 @@ Created via: ./numbers 1 100000000 > /tmp/onehundred_mil.txt
 
 ps aux | wc -l returns 1047
 
+msort: ./msort /tmp/onehundred_mil.txt > /dev/null
+Result: Sorting completed in 24.726683 seconds.
+
 ### Experiments
 
 *Replace X, Y, Z with the number of threads used in each experiment set.*
