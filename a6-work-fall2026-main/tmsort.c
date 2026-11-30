@@ -159,6 +159,11 @@ void merge_sort_aux(long nums[], int from, int to, long target[]) {
  * The result is malloc'd so it is the caller's responsibility to free it.
  *
  * Warning: The source array gets overwritten.
+ * 
+ * Args:
+ * - nums: array to sort
+ * - count: number of elements in the array
+ * Returns: pointer to the sorted array
  */
 long *merge_sort(long nums[], int count) {
   long *result = calloc(count, sizeof(long));
